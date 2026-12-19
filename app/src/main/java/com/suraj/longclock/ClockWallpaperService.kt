@@ -19,13 +19,13 @@ class ClockWallpaperService : WallpaperService() {
         private var visible = false
         private var photo: Bitmap? = null
         private val tick = object : Runnable {
-            override fun run() { drawFrame(); if (visible) handler.postDelayed(this, 1000L) }
+            override fun run() { drawFrame(); if (visible) { val showSeconds = getSharedPreferences("clock_wallpaper", MODE_PRIVATE).getBoolean("seconds", true); handler.postDelayed(this, if (showSeconds) 1000L else 60_000L) } }
         }
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height); loadPhoto(); drawFrame()
         }
         override fun onVisibilityChanged(visibleNow: Boolean) {
-            visible = visibleNow; handler.removeCallbacks(tick); if (visible) tick.run()
+            visible = visibleNow; handler.removeCallbacks(tick); if (visible) { loadPhoto(); tick.run() }
         }
         override fun onDestroy() {
             visible = false; handler.removeCallbacks(tick); photo?.recycle(); photo = null; super.onDestroy()
